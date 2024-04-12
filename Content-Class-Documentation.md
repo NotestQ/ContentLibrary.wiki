@@ -36,9 +36,6 @@ Finally, once it is done polling, it will divide the `seenTime` by `400` (i.e. 2
 ## Content Event Frame
 To Document
 
-## Score
-As of yet, it is not known to me exactly how score is calculated.
-
 ## Content Buffer
 To Document
 
@@ -48,3 +45,6 @@ Once the CD is uploaded to the TV, it will call the Content Evaluator to add to 
 
 ## Content Event ID Mapper
 The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}"
+
+## Score
+As of yet, it is not known to me exactly how score is calculated.
