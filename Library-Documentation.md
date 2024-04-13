@@ -44,7 +44,7 @@ These are extras, helpers if you ever need them or don't want to write your own
 
 ## AssignProvider
 Some if not all extra features need your provider to be assigned, making your `ContentProvider`s need an empty constructor, something that the base game doesn't need. No method will be called on the constructed `ContentProvider`  
-At your plugin's awake, you need to assign each of your `ContentProvider`s through the library if you wish to use the extra features.  
+At your plugin's awake, you need to assign each of your `ContentProvider`s through the library if you wish to use the extra features.    
 Example:  
 ```csharp
 private void Awake()
@@ -54,7 +54,7 @@ private void Awake()
 ```
 
 ## PollAndReplicateProvider
-Polls a provider and replicates it with the given parameters to the player holding the camera for you. Makes heavy usage of the `Activator` and writes your arguments to a buffer so it can go through the RPC. _This CAN be done better if you do it yourself_ as you'd know exactly what arguments you want to pass to your provider!
+Polls a provider and replicates it with the given parameters to the player holding the camera for you. Makes heavy usage of the `Activator` and writes your arguments to a buffer so it can go through the RPC. _This CAN be done better if you do it yourself_ as you'd know exactly what arguments you want to pass to your provider!  
 
 ```csharp
 private void HandleEvent(string eventType)
@@ -64,3 +64,14 @@ private void HandleEvent(string eventType)
 ```
 
 ## GetContentProviderFromName
+Returns a `ContentProvider` from their class name.  
+Example:  
+
+```csharp
+private void PollProvider(string contentProviderName)
+{
+  ContentProvider contentProvider = ContentLibrary.GetContentProviderFromName(contentProviderName);
+  var componentInParent = (ContentProvider)Activator.CreateInstance(contentProvider.GetType());
+  ContentPolling.contentProviders.Add(componentInParent, 1);
+}
+```
