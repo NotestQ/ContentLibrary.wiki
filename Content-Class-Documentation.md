@@ -15,16 +15,23 @@ Every Content Event needs an empty constructor that will be called by the Conten
 Content Event's IDs are `ushort`s, IDs `1000 ~ 1040` are used by the base game, IDs `0 ~ 999` are skipped (or reserved?) for an unknown reason to me, thus I suggest leaving IDs `0 ~ 1999` free for the base game
 A content event's ID needs to be prefixed to the Content Event ID Mapper, otherwise once the CD is uploaded, an error modal will be shown.
 
-It is unknown to me as of yet exactly how a content's value comes into play with `seenTime` and other variables. Make it something reasonable like 50f, or not and go all out with 1000f, feel free to experiment and remember to help document results!
+Your content value is how much `score` towards the quota your content will give if your content has a maximum `seenTime` make it something reasonable as it _doesn't_ seem to be scaled depending on your quota/day.
+
+## Score
+Your quota is in fact not a big unknown number like "views" it is instead a small number called "score". Not that it should be surprising.
+Each content that is filmed _in the same clip_ will get combined, the best one will display the comment.  
+Your content's score is calculated by how much camera coverage it got times its content value.  
+
+## Views
+The score to view conversion works as the following:
+`GetScoreToViews(score, day)` is called, `day` is converted into `run`, in which each 3 days will constitute one more `run`
+`GetScoreToViewsFromRun(score, run)` is called, and it multiplies the `score` with the `run` being evaluated by an AnimationCurve
+
+## Likes
+Likes are simply how many views the clip got you with the displayed message being the best content filmed in the clip.
 
 ## Serializer and Deserializer
 What they serve for _exactly_ is unknown to me as of yet. Likely just extra data you want to maintain in the process of serialization and deserialization
-
-## Likes
-As of yet, it is not known to me exactly how likes are calculated.
-
-## Views
-As of yet, it is not known to me exactly how views are calculated.
 
 # Content Polling
 Every `VideoCamera` Update() it will tick the content poller to raycast `20 * 20` times, from top left to the bottom right of the `VideoCamera`  
@@ -32,6 +39,9 @@ Every `VideoCamera` Update() it will tick the content poller to raycast `20 * 20
 Each time it hits a `GameObject` with a `ContentProvider`, it will add its `seenTime` by one and insert it into a dictionary. The dictionary contains the `ContentProvider` as a key and its `seenTime` as the value  
 
 Finally, once it is done polling, it will divide the `seenTime` by `400` (i.e. 20*20), normalizing it on a range of `0-1`
+
+## Content Event ID Mapper
+The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}"
 
 ## Content Event Frame
 To Document
@@ -42,9 +52,3 @@ To Document
 ## Content Evaluator
 To Document
 Once the CD is uploaded to the TV, it will call the Content Evaluator to add to its own buffer,
-
-## Content Event ID Mapper
-The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}"
-
-## Score
-As of yet, it is not known to me exactly how score is calculated.
