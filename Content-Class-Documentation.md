@@ -18,9 +18,9 @@ A content event's ID needs to be prefixed to the Content Event ID Mapper, otherw
 Your content value is how much `score` towards the quota your content will give if your content has a maximum `seenTime` make it something reasonable as it _doesn't_ seem to be scaled depending on your quota/day.  
 
 ## Score
-Your quota is in fact not a big unknown number like "views" it is instead a small number called "score". Not that it should be surprising.  
+Your quota is in fact, ironically, not a big number like `views` it is instead a small number called `score`. Not that it should be surprising.  
 Each content that is filmed _in the same clip_ will get combined, the best one will display the comment.  
-Your content's score is calculated by how much camera coverage it got times its content value.  
+Your content's `score` is calculated by how much camera coverage it got times its content value.  
 
 ## Views
 The `score` to `view` conversion works as the following:  
