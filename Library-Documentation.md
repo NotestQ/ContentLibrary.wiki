@@ -1,1 +1,66 @@
-Placeholder
+# Main
+These are the main things the script does, very likely what you're here for such as automatic ID assignment, syncing and handling  
+
+## AssignEvent
+Your `ContentEvent`s should have an empty, void constructor, that is needed both for this library and the base game. No method will be called on the constructed `ContentEvent`, be it by the base game or by the library.  
+At your plugin's awake, you _need_ to assign each of your `ContentEvent`s through the library, otherwise they won't be registered and thus will not be able to use the library's ID management.  
+Example:  
+```csharp
+private void Awake()
+{
+    ContentLibrary.AssignEvent(new MyContentEvent());
+}
+```
+
+## GetEventID
+On your `ContentEvent`'s `GetID()` method you need to return `GetEventID(NameOfYourContentEvent)`, which will handle getting your event's automatically assigned ID for you.  
+Example:  
+```csharp
+public override ushort GetID()
+{
+    return ContentLibrary.GetEventID(nameof(MyContentEvent));
+}
+```
+
+## GetPlayerWithCamera
+Returns a `Photon.Realtime.Player` if a player holding a camera is found, useful if you want to poll and replicate `ContentProvider`s yourself.
+Example:  
+```csharp
+private static void RPCToPlayerWithCamera()
+{
+    var player = ContentLibrary.GetPlayerWithCamera();
+    if (player == null || !player.IsLocal) return;
+
+    CSteamID steamID;
+    bool idSuccess = SteamAvatarHandler.TryGetSteamIDForPlayer(player, out steamID);
+    if (idSuccess == false) return;
+
+    MyceliumNetwork.RPCTarget(modId, methodName, steamID, reliable, parameters)
+}
+```
+
+# Extras
+These are extras, helpers if you ever need them or don't want to write your own  
+
+## AssignProvider
+Some if not all extra features need your provider to be assigned, making your `ContentProvider`s need an empty constructor, something that the base game doesn't need. No method will be called on the constructed `ContentProvider`  
+At your plugin's awake, you need to assign each of your `ContentProvider`s through the library if you wish to use the extra features.  
+Example:  
+```csharp
+private void Awake()
+{
+    ContentLibrary.AssignProvider(new MyContentProvider());
+}
+```
+
+## PollAndReplicateProvider
+Polls a provider and replicates it with the given parameters to the player holding the camera for you. Makes heavy usage of the `Activator` and writes your arguments to a buffer so it can go through the RPC. _This CAN be done better if you do it yourself_ as you'd know exactly what arguments you want to pass to your provider!
+
+```csharp
+private void HandleEvent(string eventType)
+{
+  ContentLibrary.PollAndReplicateProvider(new MyContentProvider(), eventType);
+}
+```
+
+## GetContentProviderFromName
