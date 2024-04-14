@@ -8,7 +8,7 @@ Example:
 ```csharp
 private void Awake()
 {
-    ContentLibraryHandler.AssignEvent(new MyContentEvent());
+    ContentHandler.AssignEvent(new MyContentEvent());
 }
 ```
 
@@ -18,7 +18,7 @@ Example:
 ```csharp
 public override ushort GetID()
 {
-    return ContentLibraryHandler.GetEventID(nameof(MyContentEvent));
+    return ContentHandler.GetEventID(nameof(MyContentEvent));
 }
 ```
 
@@ -28,7 +28,7 @@ Example:
 ```csharp
 private static void RPCToPlayerWithCamera()
 {
-    var player = ContentLibraryHandler.GetPlayerWithCamera();
+    var player = ContentHandler.GetPlayerWithCamera();
     if (player == null || !player.IsLocal) return;
 
     CSteamID steamID;
@@ -49,7 +49,7 @@ Example:
 ```csharp
 private void Awake()
 {
-    ContentLibraryHandler.AssignProvider(new MyContentProvider());
+    ContentHandler.AssignProvider(new MyContentProvider());
 }
 ```
 
@@ -59,7 +59,7 @@ Polls a provider and replicates it with the given parameters to the player holdi
 ```csharp
 private void HandleEvent(string eventType)
 {
-  ContentLibraryHandler.PollAndReplicateProvider(new MyContentProvider(), eventType);
+  ContentHandler.PollAndReplicateProvider(new MyContentProvider(), eventType);
 }
 ```
 
@@ -70,7 +70,7 @@ Example:
 ```csharp
 private void PollProvider(string contentProviderName)
 {
-  ContentProvider contentProvider = ContentLibraryHandler.GetContentProviderFromName(contentProviderName);
+  ContentProvider contentProvider = ContentHandler.GetContentProviderFromName(contentProviderName);
   var componentInParent = (ContentProvider)Activator.CreateInstance(contentProvider.GetType());
   ContentPolling.contentProviders.Add(componentInParent, 1);
 }
