@@ -32,6 +32,7 @@ private static void HandleEvent(string eventType)
     if (player == null) return;
 
     var componentInParent = new MyContentProvider(eventType);
+    // "400" is the screen coverage, a number that gets divided by 400 making it go from a range of 0-1 and dictates how much a provider is on the screen
     ContentPolling.contentProviders.Add(componentInParent, 400);
 
     if (player.IsLocal) return;
@@ -71,7 +72,8 @@ Polls a provider and replicates it with the given parameters to the player holdi
 ```csharp
 private void HandleEvent(string eventType)
 {
-  ContentHandler.PollAndReplicateProvider(new MyContentProvider(), 400, eventType);
+    // "400" is the screen coverage, a number that gets divided by 400 making it go from a range of 0-1 and dictates how much a provider is on the screen
+    ContentHandler.PollAndReplicateProvider(new MyContentProvider(), 400, eventType);
 }
 ```
 
@@ -82,8 +84,8 @@ Example:
 ```csharp
 private void PollProvider(string contentProviderName)
 {
-  ContentProvider contentProvider = ContentHandler.GetContentProviderFromName(contentProviderName);
-  var componentInParent = (ContentProvider)Activator.CreateInstance(contentProvider.GetType());
-  ContentPolling.contentProviders.Add(componentInParent, 1);
+    ContentProvider contentProvider = ContentHandler.GetContentProviderFromName(contentProviderName);
+    var componentInParent = (ContentProvider)Activator.CreateInstance(contentProvider.GetType());
+    ContentPolling.contentProviders.Add(componentInParent, 1);
 }
 ```
