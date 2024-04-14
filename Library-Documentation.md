@@ -26,16 +26,28 @@ public override ushort GetID()
 Returns a `Photon.Realtime.Player` if a player holding a camera is found, useful if you want to poll and replicate `ContentProvider`s yourself.
 Example:  
 ```csharp
-private static void RPCToPlayerWithCamera()
+private static void HandleEvent(string eventType)
 {
     var player = ContentHandler.GetPlayerWithCamera();
-    if (player == null || !player.IsLocal) return;
+    if (player == null) return;
+
+    var componentInParent = new MyContentProvider(eventType);
+    ContentPolling.contentProviders.Add(componentInParent, 1);
+
+    if (player.IsLocal) return;
 
     CSteamID steamID;
     bool idSuccess = SteamAvatarHandler.TryGetSteamIDForPlayer(player, out steamID);
     if (idSuccess == false) return;
 
-    MyceliumNetwork.RPCTarget(modId, methodName, steamID, reliable, parameters)
+    MyceliumNetwork.RPCTarget(modId, methodName, steamID, reliable, eventType)
+}
+
+[CustomRPC]
+private static void RPCHandleEvent(string eventType)
+{
+    var componentInParent = new MyContentProvider(eventType);
+    ContentPolling.contentProviders.Add(componentInParent, 1);
 }
 ```
 
