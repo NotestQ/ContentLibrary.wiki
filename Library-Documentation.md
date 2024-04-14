@@ -32,7 +32,7 @@ private static void HandleEvent(string eventType)
     if (player == null) return;
 
     var componentInParent = new MyContentProvider(eventType);
-    ContentPolling.contentProviders.Add(componentInParent, 1);
+    ContentPolling.contentProviders.Add(componentInParent, 400);
 
     if (player.IsLocal) return;
 
@@ -47,7 +47,7 @@ private static void HandleEvent(string eventType)
 private static void RPCHandleEvent(string eventType)
 {
     var componentInParent = new MyContentProvider(eventType);
-    ContentPolling.contentProviders.Add(componentInParent, 1);
+    ContentPolling.contentProviders.Add(componentInParent, 400);
 }
 ```
 
@@ -71,7 +71,7 @@ Polls a provider and replicates it with the given parameters to the player holdi
 ```csharp
 private void HandleEvent(string eventType)
 {
-  ContentHandler.PollAndReplicateProvider(new MyContentProvider(), eventType);
+  ContentHandler.PollAndReplicateProvider(new MyContentProvider(), 400, eventType);
 }
 ```
 
