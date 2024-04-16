@@ -3,7 +3,7 @@ Content Provides don't need an empty constructor, but for all intents and purpos
 
 When a Content Provider's `GetContent` is called the arguments passed to it are:  
 A `ContentEventFrame List` you must add a new `ContentEventFrame` containing `ContentEvent`, `seenAmount`, `camera` and `time`  
-The "`seenTime`" which represents the amount of coverage the `ContentProvider` got by the camera, 0 being the lowest and 1 the highest  
+The "`seenAmount`" which represents the amount of coverage the `ContentProvider` got by the camera, 0 being the lowest and 1 the highest  
 The `camera` used to poll the `ContentProvider`  
 And the `time` in the _video_ the content was polled  
 
@@ -15,7 +15,7 @@ Every Content Event needs an empty constructor that will be called by the Conten
 Content Event's IDs are `ushort`s, IDs `1000 ~ 1040` are used by the base game, IDs `0 ~ 999` are skipped (or reserved?) for an unknown reason to me, thus I suggest leaving IDs `0 ~ 1999` free for the base game  
 A content event's ID needs to be prefixed to the Content Event ID Mapper, otherwise once the CD is uploaded, an error modal will be shown.  
 
-Your content value is how much `score` towards the quota your content will give if your content has a maximum `seenTime` make it something reasonable as it _doesn't_ seem to be scaled depending on your quota/day.  
+Your content value is how much `score` towards the quota your content will give if your content has a maximum `seenAmount`. Make it something reasonable as it _doesn't_ seem to be scaled depending on your quota/day.  
 
 ## Score
 Your quota is in fact, ironically, not a big number like `views` it is instead a small number called `score`. Not that it should be surprising.  
@@ -36,9 +36,9 @@ What they serve for _exactly_ is unknown to me as of yet. Likely just extra data
 # Content Polling
 Every `VideoCamera` Update() it will tick the content poller to raycast `20 * 20` times, from top left to the bottom right of the `VideoCamera`  
 
-Each time it hits a `GameObject` with a `ContentProvider`, it will add its `seenTime` by one and insert it into a dictionary. The dictionary contains the `ContentProvider` as a key and its `seenTime` as the value  
+Each time it hits a `GameObject` with a `ContentProvider`, it will add its `seenAmount` by one and insert it into a dictionary. The dictionary contains the `ContentProvider` as a key and its `seenAmount` as the value  
 
-Finally, once it is done polling, it will divide the `seenTime` by `400` (i.e. 20*20), normalizing it on a range of `0-1`  
+Finally, once it is done polling, it will divide the `seenAmount` by `400` (i.e. 20*20), normalizing it on a range of `0-1`  
 
 ## Content Event ID Mapper
 The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}"  
