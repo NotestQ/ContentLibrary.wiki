@@ -21,11 +21,12 @@ Your content value is how much `score` towards the quota your content will give 
 What they serve for _exactly_ is unknown to me as of yet. Likely just extra data you want to maintain in the process of serialization and deserialization.  
 
 # Content Polling
-Every `VideoCamera` Update() it will tick the content poller to raycast `20 * 20` times, from top left to the bottom right of the `VideoCamera` **Does not cover polling fully and accuratelly, to be redone.**  
+Every `VideoCamera` `Update()` it will `TickPoll()` the content poller to raycast `2 * 20` times, from top left to the bottom right of the `VideoCamera`, every time the maximum y position of `20` is reached it will reset back to 0. Aditionally, every .15 seconds it will call CompletePoll() to bring the current y position to 20, raycasting it `x * 20` times and then will reset the y position
 
 Each time it hits a `GameObject` with a `ContentProvider`, it will add its `seenAmount` by one and insert it into a dictionary. The dictionary contains the `ContentProvider` as a key and its `seenAmount` as the value  
 
-Finally, once it is done polling, it will divide the `seenAmount` by `400` (i.e. 20*20), normalizing it on a range of `0-1`  
+Finally, once it is done polling, it will divide the `seenAmount` by `400` (i.e. 20*20), normalizing it on a range of `0-1` and then will add it to a `ContentEventFrame` list  
+The list is then pushed to the content buffer every .15 seconds,
 
 ## Content Event ID Mapper
 The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}"  
@@ -36,6 +37,21 @@ To Document
 ## Content Buffer
 To Document  
 
+## Score
+Your quota is in fact, ironically, not a big number like `views` it is instead a small number called `score`. Not that it should be surprising.  
+Every .15 seconds all content in a list that holds all the content that was seen each frame gets pushed to the `ContentBuffer`
+Each content of the same type that is filmed in the same `contentStreak` will get combined, . **Misinfo, to be redone**  
+   
+Your content's `score` is calculated by how much camera coverage it got times its content value times how many frames it was filmed for, the frames are normalized from 100~ and beyond being the maximum on a range of 0-1.  
+Specifically, the calculation is: `percentageToScreenToFactorCurve.Evaluate(seenAmount * contentEventValue) * streakCurve.Evaluate(contentCount)`
+
+## Views
+The `score` to `view` conversion works as the following:  
+`GetScoreToViews(score, day)` is called, `day` is converted into `run`, in which each 3 days will constitute one more `run`  
+`GetScoreToViewsFromRun(score, run)` is called, and it multiplies the `score` with the `run` being evaluated by an `AnimationCurve`  
+
+## Likes
+Likes are simply how many views ~~the clip~~ got you with the displayed message ~~being the best content filmed in the clip~~. **Misinfo, to be redone** 
 
 ## Content Evaluator
 To Document  
