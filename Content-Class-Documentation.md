@@ -16,43 +16,53 @@ Content Event's IDs are `ushort`s, IDs `1000 ~ 1040` are used by the base game, 
 A content event's ID needs to be prefixed to the Content Event ID Mapper, otherwise once the CD is uploaded, an error modal will be shown.  
 
 Your content value is how much `score` towards the quota your content will give if your content has a maximum `seenAmount` and for how many frames it was filmed, to a maximum of 100~ frames. Make it something reasonable as it _doesn't_ seem to be scaled depending on your quota/day.  
+Bear in mind that your content event will only appear and count *once* each video, unless `MaxSameEventType` is changed. Bear in mind that when decompiled `MaxSameEventType` shows up as `3` but in-game it is `1` as observed with UnityExplorer  
 
 ## Serializer and Deserializer
-What they serve for _exactly_ is unknown to me as of yet. Likely just extra data you want to maintain in the process of serialization and deserialization.  
+This is for extra data you want to maintain in the process of serialization and deserialization by the `ContentBuffer` and co. If you do not specify them, the data you had stored in the `ContentEvent` will be lost in the process.  
+
+## Content Event ID Mapper
+The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}" 
 
 # Content Polling
 Every `VideoCamera` `Update()` it will `TickPoll()` the content poller to raycast `2 * 20` times, from top left to the bottom right of the `VideoCamera`, every time the maximum y position of `20` is reached it will reset back to 0. Aditionally, every .15 seconds it will call CompletePoll() to bring the current y position to 20, raycasting it `y * 20` times and then will reset the y position
 
 Each time it hits a `GameObject` with a `ContentProvider`, it will add its `seenAmount` by one and insert it into a dictionary. The dictionary contains the `ContentProvider` as a key and its `seenAmount` as the value  
 
-Finally, once it is done polling, it will divide the `seenAmount` by `400` (i.e. 20*20), normalizing it on a range of `0-1` and then will add it to a `ContentEventFrame` list  
-The list is then pushed to the content buffer every .15 seconds,
-
-## Content Event ID Mapper
-The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}"  
-
-## Content Event Frame
-To Document  
+Finally, once it is done polling, it will divide the `seenAmount` by `400` (i.e. 20*20), normalizing it on a range of `0-1` and then will add it to a `ContentEventFrame` list which is pushed to the ContentBuffer.   
 
 ## Content Buffer
-To Document  
 
-## Score
-Your quota is in fact, ironically, not a big number like `views` it is instead a small number called `score`. Not that it should be surprising.  
-Every .15 seconds all content in a list that holds all the content that was seen each frame gets pushed to the `ContentBuffer`
-Each content of the same type that is filmed in the same `contentStreak` will get combined, . **Misinfo, to be redone**  
+### Streaks and PushFrame
+Once an event list is pushed to the `ContentBuffer`, the content event will get checked to see if it is not in `currentStreak`, where if it is not, it gets added, otherwise it gets pushed to the buffer's content list  
+After that, it loops through the `currentStreak` and checks if the current streak key is not in the pushed `contentEvent` list, if it is not it'll end the streak for the given event and promptly erases the key from the `currentStreak` list. In sum, events will be in `currentStreak` as long as they're being filmed, the only benefit for filming after 100 frames is getting a better screen coverage of the content.  
+Once the streak ends, it calculates the score of each content in the list and picks the one with the highest score to add to the buffer.  
+
+### PickBest
+`PickBest` immediately ends whatever streak is happening, clears `currentStreak`, then sorts the buffer by highest score.   
+Then it removes/prunes every content that go beyond `MaxSameEventType` in the buffer, leaving only the best of each type of content. After which the result is finally set as the `ContentBuffer`'s buffer.  
+`PickBest` is called every time a clip ends, then once again by `EvaluateRecording` where all the buffers get joined, effectively removing/pruning content  that do not meet the aforementioned criteria from the entire video at once.  
+(Once again, bear in mind that `MaxSameEventType` is `3` when decompiled and `1` in-game)  
+
+### Score
+Your quota is represented by a relatively small number called `score` which then gets converted to views for the end user.  
    
-Your content's `score` is calculated by how much camera coverage it got times its content value times how many frames it was filmed for, the frames are normalized from 100~ and beyond being the maximum on a range of 0-1.  
-Specifically, the calculation is: `percentageToScreenToFactorCurve.Evaluate(seenAmount * contentEventValue) * streakCurve.Evaluate(contentCount)`
+Your content's `score` is calculated by how much camera coverage the content got times its content value times how many frames it was filmed for, the  frames are normalized *by the curve* in a range of 0-1, with 100 frames being the minimum to achieve 1.  
+Specifically, the calculation is: `percentageToScreenToFactorCurve.Evaluate(seenAmount * contentEventValue) * streakCurve.Evaluate(contentCount)`  
 
-## Views
-The `score` to `view` conversion works as the following:  
+### Views
+The `score` to `views` conversion works as the following:  
 `GetScoreToViews(score, day)` is called, `day` is converted into `run`, in which each 3 days will constitute one more `run`  
 `GetScoreToViewsFromRun(score, run)` is called, and it multiplies the `score` with the `run` being evaluated by an `AnimationCurve`  
 
-## Likes
-Likes are simply how many views ~~the clip~~ got you with the displayed message ~~being the best content filmed in the clip~~. **Misinfo, to be redone** 
+### Likes
+Likes are simply how many `views` the respective content got you.  
+
+## Content Event Frame
+This holds a reference to a respective `ContentEvent`, `seenAmount`, `time` and handles one part of serializing and deserializing data in the `ContentEvent`s and its own data (contentEvent ID, seenAmount, etc...)  
+
+The `ContentEventFrame` also handles getting the `score` from a `ContentEvent`, this is one part of the `score` calculation as it does not include `contentCount`  
+This one part being: `percentageToScreenToFactorCurve.Evaluate(seenAmount * contentEventValue)`
 
 ## Content Evaluator
-To Document  
-~~Once the CD is uploaded to the TV, it will call the Content Evaluator to add to its own buffer,~~ **Misinfo? To be redone**   
+The `ContentEvaluator` is called by `RPC_UploadFlashcard`, it joins the buffers of all the clips into one buffer and calls `PickBest` in that buffer in the end.  
