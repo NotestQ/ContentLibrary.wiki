@@ -19,11 +19,14 @@ Your content value is how much `score` towards the quota your content will give 
 Bear in mind that your content event will only appear and count *once* each video depending on the UniqueID, unless `MaxSameEventType` is changed. Bear in mind that when decompiled `MaxSameEventType` shows up as `3` but in-game it is `1` as observed with UnityExplorer  
 
 ## UniqueID
-This is an ID that will determine if another content event of the same type/Non-unique ID is a duplicate
-This topic is made easier by explaining in-game behaviour:
-Each monster in-game has an `UniqueID` that gets supplied to their `ContentEvent`s, the `UniqueID` in question is the monster's `viewID`, meaning that you will be able to record two monsters of the same type and get two content events out of them, even if they're the same type of `ContentEvent`.
-Each player in-game has an `UniqueID`, the ID is the player's `actorNumber`, meaning that if you film two separate players dying, you'll get two content events out of them, if you film the same player emoting multiple times you'll only get one content event
-Each prop in-game has _the same_ `UniqueID`, meaning that if you film two sunflowers you'll only get one content event, if you film two skulls you'll only get one content event, if you film two bones and two skulls you'll only get two content events (one from the bones and one from the skulls), etc etc...
+This is an ID that will determine if another content event of the same type/Non-unique ID is a duplicate  
+This topic is made easier by explaining in-game behaviour:  
+
+Each monster in-game has an `UniqueID` that gets supplied to their `ContentEvent`s, the `UniqueID` in question is the monster's `viewID`, meaning that you will be able to record two monsters of the same type and get two content events out of them, even if they're the same type of `ContentEvent`.  
+
+Each player in-game has an `UniqueID`, the ID is the player's `actorNumber`, meaning that if you film two separate players dying, you'll get two content events out of them, if you film the same player emoting multiple times you'll only get one content event.  
+
+Each prop in-game has _the same_ `UniqueID`, meaning that if you film two sunflowers you'll only get one content event, if you film two skulls you'll only get one content event, if you film two bones and two skulls you'll only get two content events (one from the bones and one from the skulls), etc etc...  
 
 ## Serializer and Deserializer
 This is for extra data you want to maintain in the process of serialization and deserialization by the `ContentBuffer` and co. If you do not specify them, the data you had stored in the `ContentEvent` will be lost in the process.  
@@ -47,9 +50,9 @@ Each content type has a streak, and once a content type's streak ends it will ca
 
 ### PickBest
 `PickBest` immediately ends whatever streak is happening, clears `currentStreak`, then sorts the buffer by highest score.   
-Then it removes/prunes every content that goes beyond `MaxSameEventType` in the buffer, it matches according to the content's UniqueID and ID, meaning that it only leaves the best out of each type of unique content. After which the result is finally set as the `ContentBuffer`'s buffer.  
-`PickBest` is called every time a clip ends, then once again by `EvaluateRecording` where all the buffers get joined, effectively removing/pruning content  that do not meet the aforementioned criteria from the entire video at once.  
-(Once again, bear in mind that `MaxSameEventType` is `3` when decompiled and `1` in-game)  
+Then it removes/prunes every content that goes beyond `MaxSameEventType` in the buffer, it matches according to the content's UniqueID and ID, meaning that it only leaves the best out of each type of unique content. After which the result is finally set as the `ContentBuffer`'s buffer.   
+`PickBest` is called every time a clip ends, then once again by `EvaluateRecording` where all the buffers get joined, effectively removing/pruning content  that do not meet the aforementioned criteria from the entire video at once.   
+(Once again, bear in mind that `MaxSameEventType` is `3` when decompiled and `1` in-game)   
 
 ### Score
 Your quota is represented by a relatively small number called `score` which then gets converted to views for the end user.  
