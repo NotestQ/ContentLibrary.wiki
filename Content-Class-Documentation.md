@@ -36,7 +36,7 @@ Finally, once it is done polling, it will divide the `seenAmount` by `400` (i.e.
 ### Streaks and PushFrame
 Once an event list is pushed to the `ContentBuffer`, the content event will get checked to see if it is not in `currentStreak`, where if it is not, it gets added, otherwise it gets pushed to the buffer's content list  
 After that, it loops through the `currentStreak` and checks if the current streak key is not in the pushed `contentEvent` list, if it is not it'll end the streak for the given event and promptly erases the key from the `currentStreak` list. In sum, events will be in `currentStreak` as long as they're being filmed, the only benefit for filming after 100 frames is getting a better screen coverage of the content.  
-Once the streak ends, it calculates the score of each content in the list and picks the one with the highest score to add to the buffer.  
+Each content type has a streak, and once a content type's streak ends it will calculate the score of each content in the streak and pick the one with the highest score to add to the buffer.  
 
 ### PickBest
 `PickBest` immediately ends whatever streak is happening, clears `currentStreak`, then sorts the buffer by highest score.   
