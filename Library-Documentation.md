@@ -95,7 +95,8 @@ Polls a provider and replicates it with the given parameters to the player holdi
 private void HandleEvent(string eventType)
 {
     // "400" is the screen coverage, a number that gets divided by 400 making it go from a range of 0-1 and dictates how much a provider is on the screen
-    ContentHandler.PollAndReplicateProvider(new MyContentProvider(), 400, eventType);
+    // "100" represents how many times we want to poll the provider, 100 for maximum score in the frame count department
+    ContentHandler.PollAndReplicateProvider(new MyContentProvider(), 400, 100, eventType);
 }
 ```
 
