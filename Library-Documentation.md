@@ -52,6 +52,28 @@ private static void RPCHandleEvent(string eventType)
 }
 ```
 
+## ManualPoll
+Polls to the `ContentPolling.contentEvents` list manually making it easier to add the same event multiple times.
+Exists because the amount of content events in the list [matters](https://github.com/NotestQ/ContentLibrary/wiki/Content-Class-Documentation#streaks-and-pushframe), with at least 100 (representing 100 frames) to get the [full score](https://github.com/NotestQ/ContentLibrary/wiki/Content-Class-Documentation#score).
+
+Examples:
+
+```csharp
+private void Method()
+{
+    ContentProvider MyContentProvider = new MyContentProvider()
+    ContentHandler.ManualPoll(MyContentProvider, 1f, 1);
+}
+``` 
+or
+```csharp
+private void Method()
+{
+    ContentProvider MyContentProvider = new MyContentProvider()
+    ContentHandler.ManualPoll(MyContentProvider, 400, 1);
+}
+```
+
 # Extras
 These are extras, helpers if you ever need them or don't want to write your own  
 
