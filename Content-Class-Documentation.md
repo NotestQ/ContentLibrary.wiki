@@ -35,11 +35,14 @@ This is for extra data you want to maintain in the process of serialization and 
 The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}" 
 
 # Content Polling
-Every `VideoCamera` `Update()` it will `TickPoll()` the content poller to raycast `2 * 20` times, from top left to the bottom right of the `VideoCamera`, every time the maximum y position of `20` is reached it will reset back to 0. Aditionally, every .15 seconds it will call CompletePoll() to bring the current y position to 20, raycasting it `y * 20` times and then will reset the y position
+Every `VideoCamera` `Update()` it will `TickPoll()` the content poller to raycast `2 * 20` times, from top left to the bottom right of the `VideoCamera`, every time the maximum y position of `20` is reached it will reset back to 0. Aditionally, every .15 seconds it will call CompletePoll() to bring the current y position to 20, raycasting it `y * 20` times and then will reset the y position, and null the camera variable, ending the polling (in `VideoCamera` polling is restarted right after with `StartPolling`).
 
 Each time it hits a `GameObject` with a `ContentProvider`, it will add its `seenAmount` by one and insert it into a dictionary. The dictionary contains the `ContentProvider` as a key and its `seenAmount` as the value  
 
 Finally, once it is done polling, it will divide the `seenAmount` by `400` (i.e. 20*20), normalizing it on a range of `0-1` and then will add it to a `ContentEventFrame` list which is pushed to the ContentBuffer.   
+
+### ClipTime
+This is updated every .15 seconds every time polling starts (reminder that `CompletePoll` ends polling every .15 seconds and is restarted right after with `StartPolling`)  
 
 ## Content Buffer
 
