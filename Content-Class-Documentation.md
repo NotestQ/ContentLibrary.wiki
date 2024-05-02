@@ -32,7 +32,11 @@ Each prop in-game has _the same_ `UniqueID`, meaning that if you film two sunflo
 This is for extra data you want to maintain in the process of serialization and deserialization by the `ContentBuffer` and co. If you do not specify them, the data you had stored in the `ContentEvent` will be lost in the process.  
 
 ## Content Event ID Mapper
-The Content Event ID Mapper is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}" 
+
+The Content Event ID Mapper's `GetContentEventGenerated` is just a big hardcoded switch case statement, in which the `ushort ID` it is called by will return a matching Content Event of same ID. If it is unable to do so, it will throw throw an exception: "Unknown content event id: {id}"  
+`GetContentEvent` calls `GetContentEventGenerated` to try and get a `ContentEvent`, if null is returned it will check the `PropContentDatabase` and return the PropContentEvent if found or ArtifactContentEvent if the PropContent is an artifact, setting the former's Content variable to the `PropContent` found.  
+
+For the intents and purposes of this library, it prefix patches `GetContentEvent` and returns the event assigned at the ID, it will not have special cases for prop content or artifact content.
 
 # Content Polling
 Every `VideoCamera` `Update()` it will `TickPoll()` the content poller to raycast `2 * 20` times, from top left to the bottom right of the `VideoCamera`, every time the maximum y position of `20` is reached it will reset back to 0. Aditionally, every .15 seconds it will call CompletePoll() to bring the current y position to 20, raycasting it `y * 20` times and then will reset the y position, and null the camera variable, ending the polling (in `VideoCamera` polling is restarted right after with `StartPolling`).
