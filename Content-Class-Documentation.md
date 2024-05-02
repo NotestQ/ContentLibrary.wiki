@@ -24,7 +24,7 @@ This topic is made easier by explaining in-game behaviour:
 
 Each monster in-game has an `UniqueID` that gets supplied to their `ContentEvent`s, the `UniqueID` in question is the monster's `viewID`, meaning that you will be able to record two monsters of the same type and get two content events out of them, even if they're the same type of `ContentEvent`.  
 
-Each player in-game has an `UniqueID`, the ID is the player's `actorNumber`, meaning that if you film two separate players dying, you'll get two content events out of them, if you film the same player emoting multiple times you'll only get one content event.  
+Each player in-game has an `UniqueID` that gets supplied to their `ContentEvent`s, which is the player's `actorNumber`, meaning that if you film two separate players dying, you'll get two content events out of them. If you film the same player emoting multiple times you'll only get one content event, given that all emotes have the same non-unique ID.  
 
 Each prop in-game has _the same_ `UniqueID`, meaning that if you film two sunflowers you'll only get one content event, if you film two skulls you'll only get one content event, if you film two bones and two skulls you'll only get two content events (one from the bones and one from the skulls), etc etc...  
 
