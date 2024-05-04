@@ -65,7 +65,7 @@ Then it removes/prunes every content that goes beyond `MaxSameEventType` in the 
 Your quota is represented by a relatively small number called `score` which then gets converted to views for the end user.  
    
 Your content's `score` is calculated by how much camera coverage the content got times its content value times how many frames it was filmed for, the  frames are normalized *by the curve* in a range of 0-1, with 100 frames being the minimum to achieve 1.  
-Specifically, the calculation is: `percentageToScreenToFactorCurve.Evaluate(seenAmount * contentEventValue) * streakCurve.Evaluate(contentCount)`  
+Specifically, the calculation is: `percentageToScreenToFactorCurve.Evaluate(seenAmount) * contentEventValue * streakCurve.Evaluate(contentCount)`  
 
 ### Views
 The `score` to `views` conversion works as the following:  
